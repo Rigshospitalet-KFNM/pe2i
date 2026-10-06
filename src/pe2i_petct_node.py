@@ -12,12 +12,13 @@ import numpy as np
 import nibabel as nib
 from enum import Enum
 from pathlib import Path
-from typing import Dict, Any
+from typing import Dict, Any, List
 import shutil
 import subprocess
 import dotenv
 dotenv.load_dotenv()
 from datetime import datetime
+from pydicom import Dataset
 from pydicom.uid import PositronEmissionTomographyImageStorage, CTImageStorage, MRImageStorage, EnhancedMRImageStorage
 import pe2i_petct_functions as node_functions
 from pe2i_environment import environment as env
@@ -75,13 +76,15 @@ class Destination(Enum):
   NordJylland = 4
   RegionSyd = 5
 
-def dataset_destination(datasets) -> Destination:
+def dataset_destination(datasets: List[Dataset]) -> Destination:
   """Determines the endpoint that we should send data to"""
   ref = datasets[0]
 
   institution = ref.InstitutionName
-  
-  if institution == "Hospitalsbyen":
+
+  accession_number: str = ref.AccessionNumber if 'AccessionNumber' in ref else ""
+
+  if institution == "Hospitalsbyen" or accession_number.startswith("RH."):
     return Destination.NordJylland
 
   if institution == 'Nuklearmedicin':
