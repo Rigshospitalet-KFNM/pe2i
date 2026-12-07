@@ -394,7 +394,7 @@ class Pe2iPetCtNode(AbstractQueuedPipeline):
         try:
           encoded_report = self.dicom_factory.encode_pdf(report, [ref_pet_dicom], blueprint)
         except Exception as E:
-          tex_file_path = env.OUTPUT_PATH / str(ref_pet_dicom.PatientID) / "doc.tex"
+          tex_file_path = env.OUTPUT_PATH / str(ref_pet_dicom[PATIENT_IDENTIFYING_TAG].value) / "doc.tex"
 
           if tex_file_path.exists():
             shutil.copy(tex_file_path,"/tmp")
