@@ -232,15 +232,16 @@ class Pe2iPetCtNode(AbstractQueuedPipeline):
     port: int = 1131
     # port: int = 1337
 
+    patient_identifier_tag = 0x0020_000D
     ip: str = '0.0.0.0'
 
     # Logger settings: disable pynetdicom logger and set log level
     #disable_pynetdicom_logger = True
     pynetdicom_logger_config = LoggerConfig(
       log_output = "/raid/pe2i/pynetdicom.log",
-      log_level = logging.INFO
+      log_level = logging.CRITICAL
     )
-    log_level: int = logging.DEBUG
+    log_level: int = logging.INFO
     log_output = "/raid/pe2i/pe2i.log"
 
     error_on_rejected_dataset = False
