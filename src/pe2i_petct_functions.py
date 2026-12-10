@@ -946,6 +946,7 @@ def move_to_space(fixed: ANTsImage, moving: ANTsImage, transformlist: List[str],
     return ants.apply_transforms(**kwargs) # type: ignore
 
 def registration_ants(self, pet_path, anatomical_path, brain_path):
+    self.logger(f"pet_path: {pet_path}, anatomical_path: {anatomical_path}, brain_path: {brain_path}")
 
     brain_template_path = STATIC_FILES / 'avg_template_swap.nii.gz'
     brain_template = ants.image_read(str(brain_template_path))

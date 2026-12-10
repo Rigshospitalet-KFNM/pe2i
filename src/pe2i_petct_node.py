@@ -26,6 +26,7 @@ from pe2i_environment import environment as env
 # import prediction_node ## future to divide functions in multiple files
 import dicomnode
 import dicomnode.server
+from dicomnode.dicom import HashingIdentifier
 from dicomnode.dicom.dimse import Address
 from dicomnode.server.input_container import InputContainer
 from dicomnode.server.input import AbstractInput
@@ -68,7 +69,7 @@ REGION_SYD_ARCHIVE = Address('195.80.251.179', 2104, "rsydvnaFIR" )
 
 NORD_JYLLAND_ARCHIVE = Address('195.80.246.50', 2350, "STORE_04_SCP")
 
-PATIENT_IDENTIFYING_TAG = 0x0020_000D
+PATIENT_IDENTIFYING_TAG = (0x0010_0020) # Patient ID Remember to hash this!
 
 
 class Destination(Enum):
@@ -236,6 +237,7 @@ class Pe2iPetCtNode(AbstractQueuedPipeline):
     # port: int = 1337
 
     patient_identifier_tag = PATIENT_IDENTIFYING_TAG
+    Identifier = HashingIdentifier
     ip: str = '0.0.0.0'
 
     # Logger settings: disable pynetdicom logger and set log level
@@ -283,7 +285,7 @@ class Pe2iPetCtNode(AbstractQueuedPipeline):
         DicomOutput:
             The generated report in DICOM format.
         """
-
+        identifier = HashingIdentifier(identifier=PATIENT_IDENTIFYING_TAG)
 
 
         # Extract PET and CT data from input
@@ -292,7 +294,7 @@ class Pe2iPetCtNode(AbstractQueuedPipeline):
         ref_anatomical_dicom = input_data.datasets['anatomical'][0]
         pet = input_data['PET'] # NIfTI PET data
         anatomical_nifti, inputContainer = input_data['anatomical'] # NIfTI CT or DD data and input class
-        nib.save(pet, env.get_patient_work_directory(ref_pet_dicom[PATIENT_IDENTIFYING_TAG].value) / "pet.nii.gz")
+        nib.save(pet, env.get_patient_work_directory(identifier(ref_pet_dicom)) / "pet.nii.gz")
         # Reference DICOM datasets
 
         # Get CT series description (metadata)
@@ -394,7 +396,7 @@ class Pe2iPetCtNode(AbstractQueuedPipeline):
         try:
           encoded_report = self.dicom_factory.encode_pdf(report, [ref_pet_dicom], blueprint)
         except Exception as E:
-          tex_file_path = env.OUTPUT_PATH / str(ref_pet_dicom[PATIENT_IDENTIFYING_TAG].value) / "doc.tex"
+          tex_file_path = env.OUTPUT_PATH / identifier(ref_pet_dicom) / "doc.tex"
 
           if tex_file_path.exists():
             shutil.copy(tex_file_path,"/tmp")
